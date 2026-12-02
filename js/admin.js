@@ -22,6 +22,26 @@ const mensaje = document.getElementById('mensaje'); //es el mensaje donde se mue
 const usuarioLogueado = obtenerUsuario();
 const esAdmin = usuarioLogueado !== null && usuarioLogueado.rol === 'admin';
 
+// ---------- Tarjetas de recaudación (cambio por la corrección del profesor) ----------
+// Las 6 tarjetas de arriba del panel (Total recaudado, Pagos totales, Señas, Saldos,
+// Pagos parciales pendientes y Retenido por cancelaciones) confundían al usuario. Por eso:
+//   - el administrador ya no las ve;
+//   - el dueño de club las ve solo si la fecha elegida es la de hoy
+//     (por ejemplo, el 2/12 las ve con la fecha 2/12, pero si elige el 3/12 se ocultan).
+
+// Devuelve true si las tarjetas se tienen que mostrar
+function tarjetasVisibles() {
+  // fechaHoy() (js/api.js) devuelve la fecha de hoy como 'YYYY-MM-DD', el mismo formato del <input type="date">
+  return !esAdmin && inputFecha.value === fechaHoy();
+}
+
+// Muestra u oculta las tarjetas, y el aviso para el dueño cuando la fecha no es la de hoy
+function mostrarTarjetasSegunFecha() {
+  document.getElementById('tarjetas-dashboard').hidden = !tarjetasVisibles();
+  // El aviso solo lo ve el dueño (al admin no se le muestran nunca, así que no hace falta avisarle)
+  document.getElementById('aviso-tarjetas').hidden = esAdmin || tarjetasVisibles();
+}
+
 // Texto "N pagos" / "1 pago" para debajo de cada monto
 function cantidad(n, singular, plural) {
   return `${n} ${n === 1 ? singular : plural}`; //Si n es 1 usa singular, sino, plural.
@@ -29,6 +49,9 @@ function cantidad(n, singular, plural) {
 
 async function cargarDashboard() { //le pide al back los números de caja del día elegido y 
   //los escribe en los 6 cuadrados y en la tabla “Ingresos por cancha”.
+  // Cambio por la corrección: mientras se cargan los datos nuevos, las tarjetas se ocultan,
+  // para que nunca se vean con los números de otra fecha.
+  document.getElementById('tarjetas-dashboard').hidden = true;
   const d = await apiFetch(`/admin/dashboard?fecha=${inputFecha.value}`); //Asigna los valores segun la fecha seleccionada en panel administracion.
 
   document.getElementById('d-total').textContent = formatearPlata(d.total_recaudado);
@@ -50,6 +73,9 @@ async function cargarDashboard() { //le pide al back los números de caja del d�
       <td>${escaparHTML(fila.cancha)}</td>
       <td>${formatearPlata(fila.monto)}</td>
     </tr>`).join('');
+
+  // Cambio por la corrección: con los datos ya cargados, decide si las tarjetas se muestran
+  mostrarTarjetasSegunFecha();
 }
 
 async function cargarReservas() {
@@ -371,6 +397,13 @@ if (exigirRol('admin', 'dueno')) {   // entran admin y dueño; cualquier otro vu
 
   inputFecha.value = fechaHoy();
   document.getElementById('actualizar').addEventListener('click', () => {
+    mostrarMensaje(mensaje, '');
+    actualizar();
+  });
+  // Cambio por la corrección: al cambiar la fecha, el panel se recarga solo.
+  // Así, si el dueño pasa de hoy a otro día, las tarjetas se ocultan en el momento,
+  // sin tener que tocar "Actualizar".
+  inputFecha.addEventListener('change', () => {
     mostrarMensaje(mensaje, '');
     actualizar();
   });

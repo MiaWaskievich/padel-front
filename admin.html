@@ -21,7 +21,10 @@
       </div>
       <p id="mensaje" class="mensaje" hidden></p>
 
-      <div class="tarjetas-dashboard">
+      <!-- Tarjetas de recaudación (cambio por la corrección del profesor):
+           el administrador no las ve, y el dueño de club las ve solo si la fecha elegida es la de hoy.
+           Arrancan ocultas (hidden) y js/admin.js decide si mostrarlas (función mostrarTarjetasSegunFecha). -->
+      <div id="tarjetas-dashboard" class="tarjetas-dashboard" hidden>
         <div class="dato destacado"><span>Total recaudado</span><strong id="d-total">-</strong></div>
         <div class="dato"><span>Pagos totales</span><strong id="d-totales">-</strong><small id="d-totales-cant"></small></div>
         <div class="dato"><span>Señas cobradas</span><strong id="d-senas">-</strong><small id="d-senas-cant"></small></div>
@@ -29,6 +32,8 @@
         <div class="dato alerta"><span>Pagos parciales pendientes</span><strong id="d-pendientes">-</strong><small id="d-pendientes-cant"></small></div>
         <div class="dato"><span>Retenido por cancelaciones</span><strong id="d-retenidos">-</strong><small id="d-retenidos-cant"></small></div>
       </div>
+      <!-- Aviso que ve el dueño de club cuando elige una fecha que no es la de hoy -->
+      <p id="aviso-tarjetas" class="ayuda" hidden>Las tarjetas de recaudación se muestran solo para la fecha de hoy.</p>
 
       <h2>Ingresos por cancha</h2>
       <div class="tabla-scroll">
